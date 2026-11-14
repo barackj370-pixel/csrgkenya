@@ -52,6 +52,8 @@ import {
   getIndependentCandidates, 
   IndependentCandidate,
   getMiniCaucuses,
+  getCaucusDateStr,
+  getTodayLocalDateStr,
   MiniCaucusEvent 
 } from '../lib/civicData';
 import UpdateMiniCaucusModal from '../components/ui/UpdateMiniCaucusModal';
@@ -174,23 +176,7 @@ export default function Home() {
             {/* Carousel Slide 0: NATIONAL CITIZENS ASSEMBLY MINI-CAUCUS SCHEDULE (Carousel 1) */}
             {currentSlide === 0 ? (
               (() => {
-                const getCaucusDateStr = (c: MiniCaucusEvent): string => {
-                  if (c.dateIso) return c.dateIso.split('T')[0];
-                  const l = (c.dateLabel || '').toLowerCase();
-                  if (l.includes('24th october')) return '2026-10-24';
-                  if (l.includes('29th october')) return '2026-10-29';
-                  if (l.includes('31st october')) return '2026-10-31';
-                  if (l.includes('2nd november')) return '2026-11-02';
-                  if (l.includes('5th november') || l.includes('5th october')) return '2026-11-05';
-                  if (l.includes('8th november')) return '2026-11-08';
-                  if (l.includes('9th november') || l.includes('9th october')) return '2026-11-09';
-                  if (l.includes('10th november') || l.includes('10th october')) return '2026-11-10';
-                  if (l.includes('11th november') || l.includes('11th october')) return '2026-11-11';
-                  if (l.includes('15th november')) return '2026-11-15';
-                  return '2026-10-24';
-                };
-
-                const todayDateStr = new Date().toISOString().split('T')[0];
+                const todayDateStr = getTodayLocalDateStr();
 
                 const headerCaucuses = miniCaucuses
                   .filter(c => 
@@ -198,11 +184,14 @@ export default function Home() {
                     !c.groupName?.toLowerCase().includes('sibembe') && 
                     !c.title?.toLowerCase().includes('sibembe')
                   )
-                  .map(c => ({
-                    ...c,
-                    status: 'UPCOMING' as const,
-                    dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
-                  }));
+                  .map(c => {
+                    const cDate = getCaucusDateStr(c);
+                    return {
+                      ...c,
+                      status: (cDate < todayDateStr ? 'CONCLUDED' : 'UPCOMING') as 'CONCLUDED' | 'UPCOMING',
+                      dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
+                    };
+                  });
 
                 // Automatically find caucus happening today or the next upcoming one
                 let autoIndex = headerCaucuses.findIndex(c => getCaucusDateStr(c) === todayDateStr);
@@ -210,7 +199,7 @@ export default function Home() {
                   autoIndex = headerCaucuses.findIndex(c => getCaucusDateStr(c) > todayDateStr);
                 }
                 if (autoIndex === -1) {
-                  autoIndex = 0;
+                  autoIndex = headerCaucuses.length - 1;
                 }
 
                 const activeIndex = userSelectedCaucusIndex !== null ? userSelectedCaucusIndex : autoIndex;
@@ -220,6 +209,7 @@ export default function Home() {
                 const caucusDateStr = getCaucusDateStr(safeCaucus);
                 const isToday = caucusDateStr === todayDateStr;
                 const isNextUpcoming = caucusDateStr > todayDateStr;
+                const isFinalUpcoming = isNextUpcoming && headerCaucuses.filter(c => getCaucusDateStr(c) >= todayDateStr).length === 1;
                 const isConcluded = caucusDateStr < todayDateStr && !isToday;
                 const targetWardSlug = safeCaucus.wardName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
                 const targetGroupParam = safeCaucus.groupId || '';
@@ -249,7 +239,9 @@ export default function Home() {
                         ) : isNextUpcoming ? (
                           <span className="text-[11px] font-black px-3.5 py-1.5 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-md bg-emerald-400 text-stone-950 font-black border border-emerald-300">
                             <span className="w-2 h-2 rounded-full bg-emerald-950" />
-                            <span>🟢 NEXT UP • {safeCaucus.dateLabel.split('(')[0].replace(/concluded: /i, '').toUpperCase()}</span>
+                            <span>
+                              {isFinalUpcoming ? '🟢 FINAL MINI-CAUCUS' : '🟢 NEXT UP'} • {safeCaucus.dateLabel.split('(')[0].replace(/concluded: /i, '').toUpperCase()}
+                            </span>
                           </span>
                         ) : (
                           <span className="text-[11px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 shadow-sm bg-stone-700 text-stone-200">
@@ -270,6 +262,13 @@ export default function Home() {
                         </div>
                       )}
 
+                      {isFinalUpcoming && !isToday && (
+                        <div className="inline-flex items-center gap-1.5 bg-emerald-400/20 text-emerald-200 border border-emerald-400/40 px-3 py-1 rounded-xl text-xs font-bold mb-2">
+                          <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+                          <span>Final Mini-Caucus on 15th Nov as Kenya awaits the December 10 National Citizen Assembly</span>
+                        </div>
+                      )}
+
                       <h1 className="text-2xl sm:text-3xl md:text-5xl font-black tracking-tight mb-3 leading-tight text-white">
                         {safeCaucus.title}
                       </h1>
@@ -278,7 +277,9 @@ export default function Home() {
                       <div className="flex items-center gap-3 bg-sky-950/80 border border-sky-700/60 rounded-2xl px-4 py-3 my-4 max-w-md shadow-sm">
                         <Calendar className="w-5 h-5 text-amber-400 shrink-0" />
                         <div>
-                          <p className="text-[10px] text-stone-300 uppercase tracking-wider font-bold">Caucus Date</p>
+                          <p className="text-[10px] text-stone-300 uppercase tracking-wider font-bold">
+                            {isConcluded ? 'Session Concluded' : 'Caucus Date'}
+                          </p>
                           <p className="text-white text-sm sm:text-base font-bold">
                             {safeCaucus.dateLabel.split('(')[0].replace(/concluded: /i, '').trim()}
                           </p>
@@ -767,54 +768,67 @@ export default function Home() {
 
             {/* Filter Pills */}
             {(() => {
+              const todayDateStr = getTodayLocalDateStr();
               const tenScheduledCaucuses = miniCaucuses
                 .filter(c => !c.id.includes('sibembe') && !c.groupName?.toLowerCase().includes('sibembe') && !c.title?.toLowerCase().includes('sibembe'))
-                .map(c => ({
-                  ...c,
-                  status: 'UPCOMING' as const,
-                  dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
-                }));
+                .map(c => {
+                  const cDate = getCaucusDateStr(c);
+                  return {
+                    ...c,
+                    status: (cDate < todayDateStr ? 'CONCLUDED' : 'UPCOMING') as 'CONCLUDED' | 'UPCOMING',
+                    dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
+                  };
+                });
               const upcomingCount = tenScheduledCaucuses.filter(c => c.status === 'UPCOMING').length;
               const concludedCount = tenScheduledCaucuses.filter(c => c.status === 'CONCLUDED').length;
+              const nextUpcomingCaucus = tenScheduledCaucuses.find(c => getCaucusDateStr(c) >= todayDateStr);
 
               return (
                 <>
-                  <div className="flex items-center gap-2 pt-4 pb-4">
-                    <button
-                      type="button"
-                      onClick={() => setScheduleFilter('ALL')}
-                      className={`text-xs px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
-                        scheduleFilter === 'ALL'
-                          ? 'bg-amber-400 text-stone-950 shadow'
-                          : 'bg-sky-900/60 text-stone-300 hover:text-white border border-sky-700/40'
-                      }`}
-                    >
-                      All Sessions ({tenScheduledCaucuses.length})
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setScheduleFilter('UPCOMING')}
-                      className={`text-xs px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
-                        scheduleFilter === 'UPCOMING'
-                          ? 'bg-emerald-400 text-stone-950 shadow'
-                          : 'bg-sky-900/60 text-stone-300 hover:text-white border border-sky-700/40'
-                      }`}
-                    >
-                      Upcoming Sessions ({upcomingCount})
-                    </button>
-                    {concludedCount > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 pb-4">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setScheduleFilter('CONCLUDED')}
+                        onClick={() => setScheduleFilter('ALL')}
                         className={`text-xs px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
-                          scheduleFilter === 'CONCLUDED'
-                            ? 'bg-stone-300 text-stone-950 shadow'
+                          scheduleFilter === 'ALL'
+                            ? 'bg-amber-400 text-stone-950 shadow'
                             : 'bg-sky-900/60 text-stone-300 hover:text-white border border-sky-700/40'
                         }`}
                       >
-                        Concluded Deliberations ({concludedCount})
+                        All Sessions ({tenScheduledCaucuses.length})
                       </button>
-                    )}
+                      <button
+                        type="button"
+                        onClick={() => setScheduleFilter('UPCOMING')}
+                        className={`text-xs px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
+                          scheduleFilter === 'UPCOMING'
+                            ? 'bg-emerald-400 text-stone-950 shadow'
+                            : 'bg-sky-900/60 text-stone-300 hover:text-white border border-sky-700/40'
+                        }`}
+                      >
+                        Upcoming Sessions ({upcomingCount})
+                      </button>
+                      {concludedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setScheduleFilter('CONCLUDED')}
+                          className={`text-xs px-3.5 py-1.5 rounded-full font-bold transition-all cursor-pointer ${
+                            scheduleFilter === 'CONCLUDED'
+                              ? 'bg-stone-300 text-stone-950 shadow'
+                              : 'bg-sky-900/60 text-stone-300 hover:text-white border border-sky-700/40'
+                          }`}
+                        >
+                          Concluded Deliberations ({concludedCount})
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="text-[11px] font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-700/50 px-3 py-1.5 rounded-xl">
+                      {upcomingCount > 0
+                        ? `Final Mini-Caucus: 15th Nov • Next: Dec 10 National Citizen Assembly`
+                        : `All Mini-Caucuses Concluded • Next: Dec 10 National Citizen Assembly`}
+                    </div>
                   </div>
 
                   {/* Responsive Table of Mini-Caucuses */}
@@ -837,8 +851,10 @@ export default function Home() {
                             return true;
                           })
                           .map((item) => {
-                            const isPast = item.status === 'CONCLUDED';
-                            const isNext = item.id === 'caucus-kangemi';
+                            const cDateStr = getCaucusDateStr(item);
+                            const isToday = cDateStr === todayDateStr;
+                            const isPast = cDateStr < todayDateStr;
+                            const isNext = !isPast && nextUpcomingCaucus?.id === item.id;
                             const targetSlug = item.wardName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
                             const cleanDate = item.dateLabel;
 
@@ -846,8 +862,8 @@ export default function Home() {
                               <tr key={`schedule-row-${item.id}`} className="hover:bg-sky-900/30 transition-colors">
                                 <td className="px-5 py-3.5 whitespace-nowrap">
                                   <div className="flex items-center gap-2">
-                                    <Calendar className={`w-4 h-4 ${isNext ? 'text-red-400' : isPast ? 'text-stone-400' : 'text-amber-400'}`} />
-                                    <span className={`font-bold text-xs ${isNext ? 'text-amber-300 font-black' : 'text-white'}`}>
+                                    <Calendar className={`w-4 h-4 ${isToday ? 'text-red-400' : isNext ? 'text-emerald-400' : isPast ? 'text-stone-400' : 'text-amber-400'}`} />
+                                    <span className={`font-bold text-xs ${isNext || isToday ? 'text-amber-300 font-black' : isPast ? 'text-stone-300' : 'text-white'}`}>
                                       {cleanDate}
                                     </span>
                                   </div>
@@ -861,13 +877,15 @@ export default function Home() {
                                 </td>
                                 <td className="px-5 py-3.5 text-center whitespace-nowrap">
                                   <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2.5 py-1 rounded-full ${
-                                    isPast
+                                    isToday
+                                      ? 'bg-red-500 text-white font-black animate-pulse'
+                                      : isPast
                                       ? 'bg-stone-800 text-stone-300 border border-stone-700'
                                       : isNext
-                                      ? 'bg-red-500 text-white font-black animate-pulse'
+                                      ? 'bg-emerald-400 text-stone-950 font-black'
                                       : 'bg-emerald-500 text-stone-950 font-black'
                                   }`}>
-                                    {isPast ? 'Concluded' : isNext ? '🔴 Next (24 Oct)' : 'Upcoming'}
+                                    {isToday ? '🔴 Today' : isPast ? '✅ Concluded' : isNext ? '🟢 Final Session (15 Nov)' : 'Upcoming'}
                                   </span>
                                 </td>
                                 <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -1194,13 +1212,17 @@ export default function Home() {
 
               {/* Modal Filters & Actions */}
               {(() => {
+                const todayStr = getTodayLocalDateStr();
                 const tenScheduledCaucuses = miniCaucuses
                   .filter(c => !c.id.includes('sibembe') && !c.groupName?.toLowerCase().includes('sibembe') && !c.title?.toLowerCase().includes('sibembe'))
-                  .map(c => ({
-                    ...c,
-                    status: 'UPCOMING' as const,
-                    dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
-                  }));
+                  .map(c => {
+                    const cDate = getCaucusDateStr(c);
+                    return {
+                      ...c,
+                      status: (cDate < todayStr ? 'CONCLUDED' : 'UPCOMING') as 'CONCLUDED' | 'UPCOMING',
+                      dateLabel: c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim()
+                    };
+                  });
                 const upcomingCount = tenScheduledCaucuses.filter(c => c.status === 'UPCOMING').length;
                 const concludedCount = tenScheduledCaucuses.filter(c => c.status === 'CONCLUDED').length;
 
@@ -1261,32 +1283,13 @@ export default function Home() {
                     <div className="p-6 overflow-y-auto space-y-3.5 max-h-[60vh]">
                       {tenScheduledCaucuses
                         .filter(c => {
-                          const cDateStr = c.dateIso ? c.dateIso.split('T')[0] : '2026-10-24';
-                          const todayStr = new Date().toISOString().split('T')[0];
-                          const isConcluded = cDateStr < todayStr && cDateStr !== todayStr;
+                          const isConcluded = c.status === 'CONCLUDED';
                           if (scheduleFilter === 'UPCOMING') return !isConcluded;
                           if (scheduleFilter === 'CONCLUDED') return isConcluded;
                           return true;
                         })
                         .map((c) => {
-                          const getModalDateStr = (it: MiniCaucusEvent): string => {
-                            if (it.dateIso) return it.dateIso.split('T')[0];
-                            const l = (it.dateLabel || '').toLowerCase();
-                            if (l.includes('24th october')) return '2026-10-24';
-                            if (l.includes('29th october')) return '2026-10-29';
-                            if (l.includes('31st october')) return '2026-10-31';
-                            if (l.includes('2nd november')) return '2026-11-02';
-                            if (l.includes('5th november') || l.includes('5th october')) return '2026-11-05';
-                            if (l.includes('8th november')) return '2026-11-08';
-                            if (l.includes('9th november') || l.includes('9th october')) return '2026-11-09';
-                            if (l.includes('10th november') || l.includes('10th october')) return '2026-11-10';
-                            if (l.includes('11th november') || l.includes('11th october')) return '2026-11-11';
-                            if (l.includes('15th november')) return '2026-11-15';
-                            return '2026-10-24';
-                          };
-
-                          const todayStr = new Date().toISOString().split('T')[0];
-                          const cDateStr = getModalDateStr(c);
+                          const cDateStr = getCaucusDateStr(c);
                           const isToday = cDateStr === todayStr;
                           const isPast = cDateStr < todayStr && !isToday;
                           const isUpcoming = cDateStr > todayStr;
@@ -1313,7 +1316,7 @@ export default function Home() {
                                       ? 'bg-stone-200 text-stone-700' 
                                       : 'bg-emerald-100 text-emerald-800'
                                   }`}>
-                                    {isToday ? '🔴 Happening Today' : isPast ? 'Concluded' : 'Upcoming'}
+                                    {isToday ? '🔴 Happening Today' : isPast ? '✅ Concluded' : 'Upcoming'}
                                   </span>
                                   <span className="text-xs font-bold text-sky-900">
                                     {cleanDate}

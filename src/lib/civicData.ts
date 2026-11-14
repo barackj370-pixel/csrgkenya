@@ -943,6 +943,31 @@ export interface MiniCaucusEvent {
   updatedAt: string;
 }
 
+export function getTodayLocalDateStr(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function getCaucusDateStr(c: Pick<MiniCaucusEvent, 'dateIso' | 'dateLabel'>): string {
+  if (c.dateIso) return c.dateIso.split('T')[0];
+  const l = (c.dateLabel || '').toLowerCase();
+  if (l.includes('20th october')) return '2026-10-20';
+  if (l.includes('24th october')) return '2026-10-24';
+  if (l.includes('29th october')) return '2026-10-29';
+  if (l.includes('31st october')) return '2026-10-31';
+  if (l.includes('2nd november')) return '2026-11-02';
+  if (l.includes('5th november') || l.includes('5th october')) return '2026-11-05';
+  if (l.includes('8th november')) return '2026-11-08';
+  if (l.includes('9th november') || l.includes('9th october')) return '2026-11-09';
+  if (l.includes('10th november') || l.includes('10th october')) return '2026-11-10';
+  if (l.includes('11th november') || l.includes('11th october')) return '2026-11-11';
+  if (l.includes('15th november')) return '2026-11-15';
+  return '2026-10-24';
+}
+
 export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
   {
     id: 'caucus-kangemi',
@@ -955,9 +980,9 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateLabel: 'Saturday, 24th October 2026',
     dateIso: '2026-10-24T10:00:00',
     venue: 'Kangemi, Nairobi',
-    agenda: 'Joint mini-caucus today uniting Kangemi Food Coop and New Kangemi Food Coop ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
-    isSpotlight: true,
+    agenda: 'Joint mini-caucus uniting Kangemi Food Coop and New Kangemi Food Coop ahead of the December 10 National Citizen Assembly.',
+    status: 'CONCLUDED',
+    isSpotlight: false,
     facilitatorRole: 'Kangemi & New Kangemi Joint Conveners',
     updatedAt: new Date().toISOString()
   },
@@ -973,7 +998,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-10-29T10:00:00',
     venue: 'Lumakanda, Lugari',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Blessed Mothers Widows Leadership',
     updatedAt: new Date().toISOString()
@@ -990,7 +1015,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-10-31T09:30:00',
     venue: 'Karura, Nairobi',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Redhill Karura Executive Committee',
     updatedAt: new Date().toISOString()
@@ -1007,7 +1032,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-02T10:00:00',
     venue: 'Apuoyo, Siaya',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Apuoyo Peasant & Farmers Convener',
     updatedAt: new Date().toISOString()
@@ -1024,7 +1049,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-08T14:00:00',
     venue: 'Nairobi',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Kina Mama Grassroots Alliance',
     updatedAt: new Date().toISOString()
@@ -1040,9 +1065,9 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateLabel: 'Sunday, 15th November 2026',
     dateIso: '2026-11-15T10:00:00',
     venue: 'Ndere, Siaya',
-    agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
+    agenda: 'Final grassroots mini-caucus deliberation ahead of the December 10 National Citizen Assembly.',
     status: 'UPCOMING',
-    isSpotlight: false,
+    isSpotlight: true,
     facilitatorRole: 'Ndere Citizen Caucus Convener',
     updatedAt: new Date().toISOString()
   },
@@ -1058,7 +1083,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-05T10:00:00',
     venue: 'Masaba Ward, Migori',
     agenda: 'Joint mini-caucus assembly uniting Angaza Food Coop and Nyamagagana Food Coop on peasant agroecology, community seed saving, and local resolutions ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Angaza & Nyamagagana Joint Conveners',
     updatedAt: new Date().toISOString()
@@ -1075,7 +1100,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-09T10:00:00',
     venue: 'Lumakanda, Kakamega',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Friends Without Borders Convener',
     updatedAt: new Date().toISOString()
@@ -1092,7 +1117,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-10T10:00:00',
     venue: 'South Sakwa Ward, Migori',
     agenda: 'Joint mini-caucus assembly uniting Mariwa Food Coop, Utoma Widows Food Coop, and Mulo Food Coop on peasant agroecology, local seeds, and community resolutions for the December 10 National Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Mariwa, Utoma Widows & Mulo Joint Conveners',
     updatedAt: new Date().toISOString()
@@ -1109,7 +1134,7 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
     dateIso: '2026-11-11T10:00:00',
     venue: 'Kabarnet, Baringo',
     agenda: 'Grassroots citizen deliberation ahead of the December 10 National Citizen Assembly.',
-    status: 'UPCOMING',
+    status: 'CONCLUDED',
     isSpotlight: false,
     facilitatorRole: 'Kabarnet Civic Action Team',
     updatedAt: new Date().toISOString()
@@ -1133,9 +1158,10 @@ export const DEFAULT_MINI_CAUCUSES: MiniCaucusEvent[] = [
   }
 ];
 
-export const CAUCUS_STORAGE_KEY = 'csrg_mini_caucuses_v7';
+export const CAUCUS_STORAGE_KEY = 'csrg_mini_caucuses_v8';
 
 export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[]> {
+  const todayStr = getTodayLocalDateStr();
   try {
     // Purge outdated legacy caches
     localStorage.removeItem('csrg_mini_caucuses_v1');
@@ -1144,6 +1170,7 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
     localStorage.removeItem('csrg_mini_caucuses_v4');
     localStorage.removeItem('csrg_mini_caucuses_v5');
     localStorage.removeItem('csrg_mini_caucuses_v6');
+    localStorage.removeItem('csrg_mini_caucuses_v7');
 
     const raw = localStorage.getItem(CAUCUS_STORAGE_KEY);
     let list: MiniCaucusEvent[] = raw ? JSON.parse(raw) : [...DEFAULT_MINI_CAUCUSES];
@@ -1159,7 +1186,7 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
       }
     }
     
-    // Strict Sanitization: All 10 caucuses in the schedule are UPCOMING (none are concluded)
+    // Normalize metadata and dynamically set UPCOMING vs CONCLUDED based on today's date
     for (const c of list) {
       const isSibembe = c.id === 'caucus-sikhendu-sibembe' || c.groupName?.toLowerCase().includes('sibembe') || c.title?.toLowerCase().includes('sibembe');
       if (isSibembe) {
@@ -1173,10 +1200,7 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
         c.dateLabel = c.dateLabel.replace(/concluded:?\s*/i, '').split('(')[0].trim();
       }
 
-      // All 10 active caucuses in the schedule MUST be UPCOMING
-      c.status = 'UPCOMING';
-
-      // 1. Kangemi Ward - 2 Groups (Kangemi and New Kangemi Food Coops) having joint mini-caucus today
+      // 1. Kangemi Ward - 2 Groups (Kangemi and New Kangemi Food Coops)
       if (c.id === 'caucus-kangemi' || c.wardName?.toLowerCase() === 'kangemi' || c.title?.toLowerCase().includes('kangemi')) {
         c.id = 'caucus-kangemi';
         c.wardId = 'ward-1';
@@ -1189,9 +1213,8 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
         c.dateLabel = 'Saturday, 24th October 2026';
         c.dateIso = '2026-10-24T10:00:00';
         c.facilitatorRole = 'Kangemi & New Kangemi Joint Conveners';
-        c.status = 'UPCOMING';
       }
-      // 2. Masaba Ward (Migori) - 2 Groups (Angaza Food Coop and Nyamagagana Food Coop) having joint mini-caucus assembly
+      // 2. Masaba Ward (Migori) - 2 Groups (Angaza Food Coop and Nyamagagana Food Coop)
       else if (
         c.id === 'caucus-kuria-angaza' || 
         c.id === 'caucus-masaba-angaza' || 
@@ -1213,13 +1236,11 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
         c.facilitatorRole = 'Angaza & Nyamagagana Joint Conveners';
         c.dateLabel = 'Thursday, 5th November 2026';
         c.dateIso = '2026-11-05T10:00:00';
-        c.status = 'UPCOMING';
       } else if (c.id === 'caucus-lumakanda-kona-mmbaya' || c.title?.toLowerCase().includes('kona mmbaya') || c.title?.toLowerCase().includes('friends without borders')) {
         c.dateLabel = 'Monday, 9th November 2026';
         c.dateIso = '2026-11-09T10:00:00';
-        c.status = 'UPCOMING';
       }
-      // 3. South Sakwa Ward (Migori) - 3 Groups (Mariwa, Utoma Widows, and Mulo Food Coops) having joint mini-caucus assembly
+      // 3. South Sakwa Ward (Migori) - 3 Groups (Mariwa, Utoma Widows, and Mulo Food Coops)
       else if (c.id === 'caucus-migori-mariwa-mulo-utoma' || c.groupName?.toLowerCase().includes('mariwa') || c.title?.toLowerCase().includes('mariwa') || c.wardName?.toLowerCase().includes('sakwa')) {
         c.id = 'caucus-migori-mariwa-mulo-utoma';
         c.wardName = 'South Sakwa';
@@ -1232,24 +1253,30 @@ export async function getMiniCaucuses(wardId?: string): Promise<MiniCaucusEvent[
         c.dateIso = '2026-11-10T10:00:00';
         c.venue = 'South Sakwa Ward, Migori';
         c.facilitatorRole = 'Mariwa, Utoma Widows & Mulo Joint Conveners';
-        c.status = 'UPCOMING';
       } else if (c.id === 'caucus-baringo-kabarnet' || c.title?.toLowerCase().includes('kabarnet')) {
         c.wardName = 'Kabarnet';
         c.wardId = 'ward-kabarnet';
         c.county = 'Baringo';
         c.dateLabel = 'Wednesday, 11th November 2026';
         c.dateIso = '2026-11-11T10:00:00';
+      }
+
+      const cDateStr = getCaucusDateStr(c);
+      if (cDateStr < todayStr) {
+        c.status = 'CONCLUDED';
+        c.isSpotlight = false;
+      } else {
         c.status = 'UPCOMING';
       }
     }
 
-    // Sort: Kangemi first (spotlight/next), then by upcoming dates
+    // Sort: upcoming/today sessions first (chronologically), then concluded sessions chronologically
     list.sort((a, b) => {
-      if (a.id === 'caucus-kangemi') return -1;
-      if (b.id === 'caucus-kangemi') return 1;
-      if (a.status === 'UPCOMING' && b.status !== 'UPCOMING') return -1;
-      if (a.status !== 'UPCOMING' && b.status === 'UPCOMING') return 1;
-      return new Date(a.dateIso).getTime() - new Date(b.dateIso).getTime();
+      const aUpcoming = a.status !== 'CONCLUDED';
+      const bUpcoming = b.status !== 'CONCLUDED';
+      if (aUpcoming && !bUpcoming) return -1;
+      if (!aUpcoming && bUpcoming) return 1;
+      return new Date(a.dateIso || getCaucusDateStr(a)).getTime() - new Date(b.dateIso || getCaucusDateStr(b)).getTime();
     });
 
     localStorage.setItem(CAUCUS_STORAGE_KEY, JSON.stringify(list));

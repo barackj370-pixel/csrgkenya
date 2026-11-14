@@ -11,6 +11,7 @@ import CitizenLiveStream from '../components/ui/CitizenLiveStream';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { KENYA_COUNTIES } from '../data/kenyaCountiesAndWards';
+import { getTodayLocalDateStr } from '../lib/civicData';
 
 export default function WardPage() {
   const { slug } = useParams();
@@ -710,71 +711,120 @@ export default function WardPage() {
                   </button>
                 </div>
               )}
-              {isKangemi && (
-                <div className="p-4 bg-red-50/90 border-2 border-red-300 rounded-2xl shadow-sm flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs animate-pulse">
-                    <Radio className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                        🔴 HAPPENING TODAY • 24TH OCTOBER 2026
-                      </span>
-                      <span className="text-xs font-bold text-red-900">Kangemi Ward</span>
+              {isKangemi && (() => {
+                const todayStr = getTodayLocalDateStr();
+                const isToday = todayStr === '2026-10-24';
+                const isPast = todayStr > '2026-10-24';
+                return (
+                  <div className={`p-4 border-2 rounded-2xl shadow-sm flex items-start gap-3 ${
+                    isToday
+                      ? 'bg-red-50/90 border-red-300'
+                      : 'bg-stone-100/90 border-stone-300'
+                  }`}>
+                    <div className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-xs ${
+                      isToday ? 'bg-red-600 animate-pulse' : 'bg-stone-700'
+                    }`}>
+                      {isToday ? <Radio className="w-4 h-4" /> : <CheckCircle className="w-4 h-4 text-emerald-300" />}
                     </div>
-                    <h3 className="text-sm font-black text-red-950 mt-1">
-                      Kangemi Food Coop & New Kangemi Food Coop Joint Mini-Caucus
-                    </h3>
-                    <p className="text-xs text-red-800 mt-0.5">
-                      Both food cooperatives are currently convening community members in a joint deliberation session ahead of the December 10 National Citizen Assembly. Click either cooperative below to view and contribute issues, resolutions, and activities.
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                          isToday ? 'bg-red-600 text-white' : 'bg-stone-800 text-stone-100'
+                        }`}>
+                          {isToday
+                            ? '🔴 HAPPENING TODAY • 24TH OCTOBER 2026'
+                            : isPast
+                            ? '✅ CONCLUDED • 24TH OCTOBER 2026'
+                            : '📅 JOINT CAUCUS • 24TH OCTOBER 2026'}
+                        </span>
+                        <span className={`text-xs font-bold ${isToday ? 'text-red-900' : 'text-stone-800'}`}>Kangemi Ward</span>
+                      </div>
+                      <h3 className={`text-sm font-black mt-1 ${isToday ? 'text-red-950' : 'text-stone-900'}`}>
+                        Kangemi Food Coop & New Kangemi Food Coop Joint Mini-Caucus
+                      </h3>
+                      <p className={`text-xs mt-0.5 ${isToday ? 'text-red-800' : 'text-stone-600'}`}>
+                        {isPast
+                          ? 'Both food cooperatives convened community members and adopted grassroots resolutions ahead of the December 10 National Citizen Assembly. Click either cooperative below to view issues, resolutions, and activities.'
+                          : 'Both food cooperatives are currently convening community members in a joint deliberation session ahead of the December 10 National Citizen Assembly. Click either cooperative below to view and contribute issues, resolutions, and activities.'}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
-              {isSouthSakwa && (
-                <div className="p-4 bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl shadow-sm flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Calendar className="w-4 h-4 text-emerald-200" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="bg-emerald-800 text-emerald-100 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                        📅 JOINT CAUCUS • TUESDAY, 10TH NOVEMBER 2026
-                      </span>
-                      <span className="text-xs font-bold text-emerald-950">South Sakwa Ward, Migori</span>
+              {isSouthSakwa && (() => {
+                const todayStr = getTodayLocalDateStr();
+                const isToday = todayStr === '2026-11-10';
+                const isPast = todayStr > '2026-11-10';
+                return (
+                  <div className={`p-4 border-2 rounded-2xl shadow-sm flex items-start gap-3 ${
+                    isPast ? 'bg-stone-100/90 border-stone-300' : 'bg-emerald-50/90 border-emerald-300'
+                  }`}>
+                    <div className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-xs ${
+                      isPast ? 'bg-stone-700' : 'bg-emerald-700'
+                    }`}>
+                      {isPast ? <CheckCircle className="w-4 h-4 text-emerald-300" /> : <Calendar className="w-4 h-4 text-emerald-200" />}
                     </div>
-                    <h3 className="text-sm font-black text-emerald-950 mt-1">
-                      Mariwa, Utoma Widows & Mulo Food Coops Joint Mini-Caucus Assembly
-                    </h3>
-                    <p className="text-xs text-emerald-800 mt-0.5">
-                      South Sakwa Ward has 3 active food cooperatives (Mariwa Food Coop, Utoma Widows Food Coop, and Mulo Food Coop) holding a joint citizen mini-caucus assembly on peasant agroecology and community food sovereignty.
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                          isToday ? 'bg-red-600 text-white' : isPast ? 'bg-stone-800 text-stone-100' : 'bg-emerald-800 text-emerald-100'
+                        }`}>
+                          {isToday
+                            ? '🔴 HAPPENING TODAY • TUESDAY, 10TH NOVEMBER 2026'
+                            : isPast
+                            ? '✅ CONCLUDED • TUESDAY, 10TH NOVEMBER 2026'
+                            : '📅 JOINT CAUCUS • TUESDAY, 10TH NOVEMBER 2026'}
+                        </span>
+                        <span className={`text-xs font-bold ${isPast ? 'text-stone-800' : 'text-emerald-950'}`}>South Sakwa Ward, Migori</span>
+                      </div>
+                      <h3 className={`text-sm font-black mt-1 ${isPast ? 'text-stone-900' : 'text-emerald-950'}`}>
+                        Mariwa, Utoma Widows & Mulo Food Coops Joint Mini-Caucus Assembly
+                      </h3>
+                      <p className={`text-xs mt-0.5 ${isPast ? 'text-stone-600' : 'text-emerald-800'}`}>
+                        South Sakwa Ward has 3 active food cooperatives (Mariwa Food Coop, Utoma Widows Food Coop, and Mulo Food Coop) {isPast ? 'which held a joint citizen mini-caucus assembly' : 'holding a joint citizen mini-caucus assembly'} on peasant agroecology and community food sovereignty.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
-              {isMasaba && (
-                <div className="p-4 bg-emerald-50/90 border-2 border-emerald-300 rounded-2xl shadow-sm flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0 shadow-xs">
-                    <Calendar className="w-4 h-4 text-emerald-200" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="bg-emerald-800 text-emerald-100 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                        📅 JOINT CAUCUS • THURSDAY, 5TH NOVEMBER 2026
-                      </span>
-                      <span className="text-xs font-bold text-emerald-950">Masaba Ward, Migori</span>
+              {isMasaba && (() => {
+                const todayStr = getTodayLocalDateStr();
+                const isToday = todayStr === '2026-11-05';
+                const isPast = todayStr > '2026-11-05';
+                return (
+                  <div className={`p-4 border-2 rounded-2xl shadow-sm flex items-start gap-3 ${
+                    isPast ? 'bg-stone-100/90 border-stone-300' : 'bg-emerald-50/90 border-emerald-300'
+                  }`}>
+                    <div className={`w-9 h-9 rounded-xl text-white flex items-center justify-center shrink-0 shadow-xs ${
+                      isPast ? 'bg-stone-700' : 'bg-emerald-700'
+                    }`}>
+                      {isPast ? <CheckCircle className="w-4 h-4 text-emerald-300" /> : <Calendar className="w-4 h-4 text-emerald-200" />}
                     </div>
-                    <h3 className="text-sm font-black text-emerald-950 mt-1">
-                      Angaza Food Coop & Nyamagagana Food Coop Joint Mini-Caucus Assembly
-                    </h3>
-                    <p className="text-xs text-emerald-800 mt-0.5">
-                      Masaba Ward has 2 grassroots food cooperatives (Angaza Food Coop and Nyamagagana Food Coop) holding a joint citizen assembly on agroecological food systems, soil regeneration, and indigenous seed saving.
-                    </p>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                          isToday ? 'bg-red-600 text-white' : isPast ? 'bg-stone-800 text-stone-100' : 'bg-emerald-800 text-emerald-100'
+                        }`}>
+                          {isToday
+                            ? '🔴 HAPPENING TODAY • THURSDAY, 5TH NOVEMBER 2026'
+                            : isPast
+                            ? '✅ CONCLUDED • THURSDAY, 5TH NOVEMBER 2026'
+                            : '📅 JOINT CAUCUS • THURSDAY, 5TH NOVEMBER 2026'}
+                        </span>
+                        <span className={`text-xs font-bold ${isPast ? 'text-stone-800' : 'text-emerald-950'}`}>Masaba Ward, Migori</span>
+                      </div>
+                      <h3 className={`text-sm font-black mt-1 ${isPast ? 'text-stone-900' : 'text-emerald-950'}`}>
+                        Angaza Food Coop & Nyamagagana Food Coop Joint Mini-Caucus Assembly
+                      </h3>
+                      <p className={`text-xs mt-0.5 ${isPast ? 'text-stone-600' : 'text-emerald-800'}`}>
+                        Masaba Ward has 2 grassroots food cooperatives (Angaza Food Coop and Nyamagagana Food Coop) {isPast ? 'which held a joint citizen assembly' : 'holding a joint citizen assembly'} on agroecological food systems, soil regeneration, and indigenous seed saving.
+                      </p>
+                    </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Groups Grid */}
               <div className="space-y-4">
