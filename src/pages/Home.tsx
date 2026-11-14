@@ -179,11 +179,6 @@ export default function Home() {
                 const todayDateStr = getTodayLocalDateStr();
 
                 const headerCaucuses = miniCaucuses
-                  .filter(c => 
-                    !c.id.includes('sibembe') && 
-                    !c.groupName?.toLowerCase().includes('sibembe') && 
-                    !c.title?.toLowerCase().includes('sibembe')
-                  )
                   .map(c => {
                     const cDate = getCaucusDateStr(c);
                     return {
@@ -303,7 +298,7 @@ export default function Home() {
                           className="inline-flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-stone-950 px-5 py-3 rounded-2xl font-black text-xs md:text-sm transition-all shadow-lg hover:shadow-xl cursor-pointer"
                         >
                           <FileSpreadsheet className="w-4 h-4" />
-                          <span>View Full 10-Caucus Schedule</span>
+                          <span>View Full {headerCaucuses.length}-Caucus Schedule</span>
                           <ArrowRight className="w-4 h-4" />
                         </button>
 
@@ -329,7 +324,7 @@ export default function Home() {
                             <p className="text-[10px] text-stone-300">National Citizens Assembly Deliberations</p>
                           </div>
                           <span className="text-[10px] font-bold text-amber-300 bg-amber-950/80 px-2 py-0.5 rounded-full border border-amber-600/40">
-                            10 Dates
+                            {headerCaucuses.length} Dates
                           </span>
                         </div>
 
@@ -361,7 +356,8 @@ export default function Home() {
                                         ? 'bg-stone-800 text-stone-400' 
                                         : 'bg-emerald-950 text-emerald-300 border border-emerald-700/50'
                                     }`}>
-                                      {c.dateLabel.includes('24th October') ? '24 Oct' :
+                                      {c.dateLabel.includes('20th October') ? '20 Oct' :
+                                       c.dateLabel.includes('24th October') ? '24 Oct' :
                                        c.dateLabel.includes('29th October') ? '29 Oct' :
                                        c.dateLabel.includes('31st October') ? '31 Oct' :
                                        c.dateLabel.includes('2nd November') ? '02 Nov' :
@@ -404,7 +400,7 @@ export default function Home() {
                             className="w-full py-2 bg-amber-400 hover:bg-amber-300 text-stone-950 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
                           >
                             <Calendar className="w-3.5 h-3.5" />
-                            <span>Open Full Schedule Table (All 10 Dates)</span>
+                            <span>Open Full Schedule Table (All {headerCaucuses.length} Dates)</span>
                           </button>
                         </div>
                       </div>
@@ -735,7 +731,7 @@ export default function Home() {
                     <span>Official Schedule</span>
                   </span>
                   <span className="bg-sky-800/80 text-sky-200 text-xs font-semibold px-2.5 py-1 rounded-full border border-sky-700/50">
-                    10 Grassroots Sessions
+                    {miniCaucuses.length || 11} Grassroots Sessions
                   </span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
@@ -770,7 +766,6 @@ export default function Home() {
             {(() => {
               const todayDateStr = getTodayLocalDateStr();
               const tenScheduledCaucuses = miniCaucuses
-                .filter(c => !c.id.includes('sibembe') && !c.groupName?.toLowerCase().includes('sibembe') && !c.title?.toLowerCase().includes('sibembe'))
                 .map(c => {
                   const cDate = getCaucusDateStr(c);
                   return {
@@ -1193,7 +1188,7 @@ export default function Home() {
                     <span className="bg-amber-400 text-stone-950 text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                       Official Timeline
                     </span>
-                    <span className="text-xs text-sky-200">10 Scheduled Sessions</span>
+                    <span className="text-xs text-sky-200">{miniCaucuses.length || 11} Scheduled Sessions</span>
                   </div>
                   <h3 className="text-xl sm:text-2xl font-black text-white">
                     NATIONAL CITIZENS ASSEMBLY MINI-CAUCUS SCHEDULE
@@ -1214,7 +1209,6 @@ export default function Home() {
               {(() => {
                 const todayStr = getTodayLocalDateStr();
                 const tenScheduledCaucuses = miniCaucuses
-                  .filter(c => !c.id.includes('sibembe') && !c.groupName?.toLowerCase().includes('sibembe') && !c.title?.toLowerCase().includes('sibembe'))
                   .map(c => {
                     const cDate = getCaucusDateStr(c);
                     return {
