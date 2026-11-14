@@ -1467,7 +1467,7 @@ export async function saveResolutionTracker(tracker: Omit<ResolutionTrackerItem,
 export interface IndependentCandidate {
   id: string;
   name: string;
-  seat: 'MCA (Member of County Assembly)' | 'Member of Parliament (MP)' | 'County Governor' | 'Senator' | 'Woman Representative';
+  seat: 'President' | 'Deputy President' | 'MCA (Member of County Assembly)' | 'Member of Parliament (MP)' | 'County Governor' | 'Senator' | 'Woman Representative';
   county: string;
   wardOrConstituency: string;
   photoUrl: string;

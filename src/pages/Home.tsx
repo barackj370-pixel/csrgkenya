@@ -651,7 +651,7 @@ export default function Home() {
                 Independent Candidates & Leaders Registry
               </h3>
               <p className="text-xs text-stone-300 leading-relaxed">
-                Discover independent grassroots champions running for MCA & MP who have signed the binding Citizen Assembly Integrity Pledge.
+                Discover independent grassroots champions running for President, Deputy President, MCA, MP & county seats who have signed the binding Citizen Assembly Integrity Pledge.
               </p>
             </div>
             <div className="pt-4 mt-4 border-t border-emerald-800/60 flex items-center justify-between text-xs font-bold text-emerald-300">

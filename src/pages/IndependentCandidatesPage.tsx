@@ -55,6 +55,8 @@ export default function IndependentCandidatesPage() {
 
   const seats = [
     'All',
+    'President',
+    'Deputy President',
     'MCA (Member of County Assembly)',
     'Member of Parliament (MP)',
     'County Governor',
@@ -142,7 +144,7 @@ export default function IndependentCandidatesPage() {
               Independent Candidates & Grassroots Leaders Portal
             </h1>
             <p className="text-stone-300 text-sm sm:text-base leading-relaxed mb-6">
-              A transparent, non-partisan vetting registry for independent community champions running for MCA, MP, and county leadership. Candidates featured here have signed the binding <strong>Citizen Assembly Integrity Pledge</strong>, committing to sponsor ward resolutions and submit to quarterly public recall audits.
+              A transparent, non-partisan vetting registry for independent community champions running for President, Deputy President, MCA, MP, and county leadership. Candidates featured here have signed the binding <strong>Citizen Assembly Integrity Pledge</strong>, committing to sponsor assembly resolutions and submit to quarterly public recall audits.
             </p>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -190,6 +192,7 @@ export default function IndependentCandidatesPage() {
               className="bg-stone-50 border border-stone-200 rounded-xl py-2 px-3 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none text-stone-800 font-medium"
             >
               <option value="All">All 47 Counties</option>
+              <option value="National">National (Presidential Ticket)</option>
               {KENYA_COUNTIES.map(c => (
                 <option key={c.name} value={c.name}>{c.name} County</option>
               ))}
@@ -255,7 +258,10 @@ export default function IndependentCandidatesPage() {
                         {cand.seat}
                       </div>
                       <div className="text-xs text-stone-400 flex items-center gap-1 mt-1">
-                        <MapPin className="w-3 h-3" /> {cand.wardOrConstituency}, {cand.county} County
+                        <MapPin className="w-3 h-3" />{' '}
+                        {cand.county === 'National'
+                          ? `${cand.wardOrConstituency} (Nationwide)`
+                          : `${cand.wardOrConstituency}, ${cand.county} County`}
                       </div>
                     </div>
                   </div>
@@ -332,7 +338,10 @@ export default function IndependentCandidatesPage() {
                         <h2 className="text-2xl font-black text-stone-900">{selectedCandidate.name}</h2>
                         <p className="text-sm font-bold text-emerald-700">{selectedCandidate.seat}</p>
                         <p className="text-xs text-stone-500 flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3" /> {selectedCandidate.wardOrConstituency}, {selectedCandidate.county} County
+                          <MapPin className="w-3 h-3" />{' '}
+                          {selectedCandidate.county === 'National'
+                            ? `${selectedCandidate.wardOrConstituency} (Nationwide)`
+                            : `${selectedCandidate.wardOrConstituency}, ${selectedCandidate.county} County`}
                         </p>
                       </div>
                     </div>
@@ -461,9 +470,25 @@ export default function IndependentCandidatesPage() {
                         <label className="block text-xs font-bold text-stone-700 mb-1">Target Elective Seat *</label>
                         <select
                           value={formSeat}
-                          onChange={(e: any) => setFormSeat(e.target.value)}
+                          onChange={(e) => {
+                            const nextSeat = e.target.value as IndependentCandidate['seat'];
+                            setFormSeat(nextSeat);
+                            if (nextSeat === 'President' || nextSeat === 'Deputy President') {
+                              setFormCounty('National');
+                              if (!formWard.trim()) {
+                                setFormWard('Republic of Kenya');
+                              }
+                            } else if (formCounty === 'National') {
+                              setFormCounty('Nairobi');
+                              if (formWard === 'Republic of Kenya') {
+                                setFormWard('');
+                              }
+                            }
+                          }}
                           className="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none text-stone-800"
                         >
+                          <option value="President">President</option>
+                          <option value="Deputy President">Deputy President</option>
                           <option value="MCA (Member of County Assembly)">MCA (Ward Representative)</option>
                           <option value="Member of Parliament (MP)">Member of Parliament (MP)</option>
                           <option value="County Governor">County Governor</option>
@@ -473,12 +498,15 @@ export default function IndependentCandidatesPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-stone-700 mb-1">County *</label>
+                        <label className="block text-xs font-bold text-stone-700 mb-1">
+                          {formSeat === 'President' || formSeat === 'Deputy President' ? 'Jurisdiction / Home County *' : 'County *'}
+                        </label>
                         <select
                           value={formCounty}
                           onChange={(e) => setFormCounty(e.target.value)}
                           className="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none text-stone-800"
                         >
+                          <option value="National">National (All 47 Counties)</option>
                           {KENYA_COUNTIES.map(c => (
                             <option key={c.name} value={c.name}>{c.name}</option>
                           ))}
@@ -487,13 +515,15 @@ export default function IndependentCandidatesPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-stone-700 mb-1">Ward or Constituency Name *</label>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">
+                        {formSeat === 'President' || formSeat === 'Deputy President' ? 'National Ticket / Constituency Base *' : 'Ward or Constituency Name *'}
+                      </label>
                       <input 
                         type="text" 
                         required 
                         value={formWard} 
                         onChange={(e) => setFormWard(e.target.value)}
-                        placeholder="e.g. Kangemi Ward or Westlands Constituency"
+                        placeholder={formSeat === 'President' || formSeat === 'Deputy President' ? 'e.g. Republic of Kenya' : 'e.g. Kangemi Ward or Westlands Constituency'}
                         className="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none text-stone-900"
                       />
                     </div>
