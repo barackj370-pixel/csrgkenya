@@ -15,7 +15,8 @@ import {
   Vote,
   Sparkles,
   Award,
-  Users
+  Users,
+  Upload
 } from 'lucide-react';
 import { getIndependentCandidates, saveIndependentCandidate, IndependentCandidate } from '../lib/civicData';
 import { KENYA_COUNTIES } from '../data/kenyaCountiesAndWards';
@@ -31,6 +32,7 @@ export default function IndependentCandidatesPage() {
 
   // Form state
   const [formName, setFormName] = useState('');
+  const [formPhotoUrl, setFormPhotoUrl] = useState('');
   const [formSeat, setFormSeat] = useState<IndependentCandidate['seat']>('MCA (Member of County Assembly)');
   const [formCounty, setFormCounty] = useState('Nairobi');
   const [formWard, setFormWard] = useState('');
@@ -74,6 +76,17 @@ export default function IndependentCandidatesPage() {
     return matchesSearch && matchesSeat && matchesCounty;
   });
 
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormPhotoUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleNominationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formPledgeSigned) {
@@ -98,7 +111,7 @@ export default function IndependentCandidatesPage() {
         seat: formSeat,
         county: formCounty,
         wardOrConstituency: formWard.trim(),
-        photoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=80',
+        photoUrl: formPhotoUrl.trim() || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
         bio: formBio.trim(),
         priorities: prioritiesList.length > 0 ? prioritiesList : ['Transparent Ward Development Funds', 'Adoption of Citizen Assembly Resolutions'],
         integrityPledgeSigned: true,
@@ -115,6 +128,7 @@ export default function IndependentCandidatesPage() {
         setIsNominationModalOpen(false);
         // Reset form
         setFormName('');
+        setFormPhotoUrl('');
         setFormWard('');
         setFormBio('');
         setFormPriorities('');
@@ -463,6 +477,38 @@ export default function IndependentCandidatesPage() {
                         placeholder="e.g. Candidate Full Name"
                         className="w-full bg-stone-50 border border-stone-200 rounded-xl p-2.5 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 outline-none text-stone-900"
                       />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Candidate Portrait Photo (Upload custom picture)</label>
+                      <div className="flex items-center gap-3">
+                        {formPhotoUrl ? (
+                          <img src={formPhotoUrl} alt="Preview" className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-500 shrink-0 shadow-sm" />
+                        ) : (
+                          <div className="w-14 h-14 rounded-2xl bg-stone-200 text-stone-500 flex items-center justify-center shrink-0 font-bold text-xs border border-stone-300">
+                            No Photo
+                          </div>
+                        )}
+                        <div className="flex-1 space-y-1.5">
+                          <label className="cursor-pointer inline-flex items-center gap-1.5 bg-stone-100 hover:bg-stone-200 text-stone-800 font-bold px-3 py-2 rounded-xl text-xs transition-colors border border-stone-300">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Choose Portrait Image File</span>
+                            <input 
+                              type="file" 
+                              accept="image/*" 
+                              onChange={handlePhotoUpload} 
+                              className="hidden" 
+                            />
+                          </label>
+                          <input 
+                            type="url" 
+                            value={formPhotoUrl}
+                            onChange={(e) => setFormPhotoUrl(e.target.value)}
+                            placeholder="Or paste image URL (https://...)"
+                            className="w-full bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 outline-none text-stone-900"
+                          />
+                        </div>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
