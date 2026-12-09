@@ -1719,8 +1719,20 @@ export async function getWardResolutions(wardId?: string): Promise<WardResolutio
     console.warn('Failed to fetch AssemblyDocument from Supabase:', err);
   }
 
-  // Fallback / merge with localStorage
+  // Fallback / merge with global storage and localStorage
   try {
+    const rawGlobal = localStorage.getItem('csrg_global_assembly_documents_v1');
+    if (rawGlobal) {
+      const globalDocs = JSON.parse(rawGlobal);
+      const existingIds = new Set(allDocs.map(d => d.id));
+      for (const doc of globalDocs) {
+        if (!existingIds.has(doc.id)) {
+          allDocs.push(doc);
+          existingIds.add(doc.id);
+        }
+      }
+    }
+
     const raw = localStorage.getItem('csrg_mock_db_v1');
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -1780,13 +1792,14 @@ export async function getWardResolutions(wardId?: string): Promise<WardResolutio
       const dWardId = (doc.wardId || '').toLowerCase();
       const dWardName = (doc.wardName || '').toLowerCase();
       const dTitle = (doc.title || '').toLowerCase();
+      const dSummary = (doc.summary || '').toLowerCase();
 
       if (dWardId === cleanFilter) return true;
       if (dWardName === cleanFilter) return true;
 
-      // Sikhendu alias matching
+      // Sikhendu / Sibembe alias matching
       if (cleanFilter === 'ward-7' || cleanFilter === 'sikhendu' || cleanFilter === 'shikendu') {
-        return dWardId === 'ward-7' || dWardId === 'sikhendu' || dWardName.includes('sikhendu') || dTitle.includes('sibembe');
+        return dWardId === 'ward-7' || dWardId === 'sikhendu' || dWardName.includes('sikhendu') || dTitle.includes('sibembe') || dSummary.includes('sibembe') || dSummary.includes('sikhendu');
       }
 
       return false;
@@ -1863,6 +1876,14 @@ export async function saveWardResolution(doc: Omit<WardResolutionDoc, 'id' | 'cr
     });
 
     localStorage.setItem('csrg_mock_db_v1', JSON.stringify(parsed));
+
+    try {
+      const rawGlobal = localStorage.getItem('csrg_global_assembly_documents_v1');
+      const globalDocs = rawGlobal ? JSON.parse(rawGlobal) : [];
+      const updatedGlobal = [newDoc, ...globalDocs.filter((d: any) => d.id !== newDoc.id)];
+      localStorage.setItem('csrg_global_assembly_documents_v1', JSON.stringify(updatedGlobal));
+    } catch {}
+
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('csrg_resolutions_updated', { detail: newDoc }));
       window.dispatchEvent(new Event('storage'));
