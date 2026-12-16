@@ -264,485 +264,59 @@ function getInitialMockDB(): MockDB {
 }
 
 function loadDB(): MockDB {
+  const initial = getInitialMockDB();
   if (typeof window === 'undefined') {
-    return getInitialMockDB();
+    return initial;
   }
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed.Ward && parsed.Ward.length > 0) {
-        // Strip legacy mock issues and mock resolutions
-        if (Array.isArray(parsed.Issue)) {
-          parsed.Issue = parsed.Issue.filter((it: any) => !String(it.id).startsWith('issue-'));
-        }
-        if (Array.isArray(parsed.Resolution)) {
-          parsed.Resolution = parsed.Resolution.filter((r: any) => !String(r.id).startsWith('res-'));
-        }
-        if (!parsed.AssemblyDocument) {
-          parsed.AssemblyDocument = [];
-        }
-        if (!parsed.Group) {
-          parsed.Group = [];
-        }
-
-        // Deduplicate wards by lowercase name and slug
-        const seenWards = new Set<string>();
-        const dedupedWards: any[] = [];
-        for (const w of parsed.Ward) {
-          const normKey = (w.slug || w.name || '').trim().toLowerCase();
-          if (!seenWards.has(normKey)) {
-            seenWards.add(normKey);
-            dedupedWards.push(w);
-          }
-        }
-
-        // Ensure Masaba is always present in wards!
-        const hasMasaba = dedupedWards.some(
-          (w: any) => (w.slug && w.slug.toLowerCase() === 'masaba') || 
-                      (w.name && w.name.toLowerCase().trim() === 'masaba')
-        );
-        if (!hasMasaba) {
-          dedupedWards.push({
-            id: 'ward-8',
-            name: 'Masaba',
-            slug: 'masaba',
-            county: 'Migori',
-            description: 'Migori County - Masaba Ward'
-          });
-        }
-
-        // Ensure Sikhendu (NOT Shikendu) is always present in wards and migrate any older Shikendu spellings!
-        for (const w of dedupedWards) {
-          if (w.name && (w.name.toLowerCase().trim() === 'shikendu' || w.name.toLowerCase().trim() === 'sikhendu')) {
-            w.name = 'Sikhendu';
-            w.slug = 'sikhendu';
-            w.county = 'Trans Nzoia';
-            w.description = 'Trans Nzoia County - Sikhendu Ward';
-          }
-        }
-
-        const hasSikhendu = dedupedWards.some(
-          (w: any) => (w.slug && (w.slug.toLowerCase() === 'sikhendu' || w.slug.toLowerCase() === 'shikendu')) || 
-                      (w.name && (w.name.toLowerCase().trim() === 'sikhendu' || w.name.toLowerCase().trim() === 'shikendu'))
-        );
-        if (!hasSikhendu) {
-          dedupedWards.push({
-            id: 'ward-7',
-            name: 'Sikhendu',
-            slug: 'sikhendu',
-            county: 'Trans Nzoia',
-            description: 'Trans Nzoia County - Sikhendu Ward'
-          });
-        }
-        parsed.Ward = dedupedWards;
-
-        // Ensure only legitimate groups exist:
-        // Per user instruction:
-        // "Please remove all Caucuses or groups in the wards drop down list and wards wall and show the ones added by clerks or admin, only sibembe is a legitimate group only for now."
-        if (!Array.isArray(parsed.Group)) {
-          parsed.Group = [];
-        }
-
-        const fakeGroupIds = new Set([
-          'grp-south-sakwa-1', 'grp-south-sakwa-2', 'grp-south-sakwa-3',
-          'grp-masaba-1', 'grp-masaba-2',
-          'grp-kangemi-1', 'grp-kangemi-2', 'grp-kangemi-3',
-          'grp-kitusuru-1', 'grp-karura-1',
-          'grp-mountain-view-1', 'grp-parklands-1'
-        ]);
-
-        // Clean out fake groups and template placeholders
-        parsed.Group = parsed.Group.filter((g: any) => {
-          if (!g) return false;
-          const gName = (g.name || '').toLowerCase();
-          const gDesc = (g.description || '').toLowerCase();
-          
-          // Remove any group named or referencing "Sikhendu Agroecology" or "Farmers Cooperative"
-          if (gName.includes('sikhendu agroecology') || gName.includes('farmers cooperative') || gDesc.includes('farmers cooperative')) {
-            return false;
-          }
-
-          // In Sikhendu Ward, Sibembe Food Coop is the ONLY legitimate group for now
-          const isSikhenduWard = g.wardId === 'ward-7' || g.wardName?.toLowerCase() === 'sikhendu' || g.id?.includes('sikhendu');
-          if (isSikhenduWard) {
-            const isSibembe = g.id === 'grp-sikhendu-sibembe' || g.id === 'grp-shikendu-sibembe' || gName.includes('sibembe');
-            if (!isSibembe) return false;
-          }
-
-          // In Kangemi Ward (Nairobi), Kangemi and New Kangemi Food Coops are the 2 legitimate groups
-          const isKangemiWard = g.wardId === 'ward-1' || g.wardName?.toLowerCase() === 'kangemi' || g.id?.includes('kangemi');
-          if (isKangemiWard) {
-            const isKangemiCoop = g.id === 'grp-kangemi-food-coop' || (gName.includes('kangemi') && !gName.includes('new'));
-            const isNewKangemiCoop = g.id === 'grp-new-kangemi-food-coop' || gName.includes('new kangemi');
-            if (!isKangemiCoop && !isNewKangemiCoop) return false;
-          }
-
-          // In South Sakwa Ward (Migori), Mariwa, Utoma Widows, and Mulo Food Coops are the 3 legitimate groups
-          const isSouthSakwaWard = g.wardId === 'ward-6' || g.wardName?.toLowerCase().includes('sakwa') || g.id?.includes('sakwa');
-          if (isSouthSakwaWard) {
-            const isMariwa = g.id === 'grp-south-sakwa-mariwa' || gName.includes('mariwa');
-            const isUtoma = g.id === 'grp-south-sakwa-utoma-widows' || gName.includes('utoma');
-            const isMulo = g.id === 'grp-south-sakwa-mulo' || gName.includes('mulo');
-            if (!isMariwa && !isUtoma && !isMulo) return false;
-          }
-
-          // In Masaba Ward (Migori), Angaza Food Coop and Nyamagagana Food Coop are the 2 legitimate groups
-          const isMasabaWard = g.wardId === 'ward-8' || g.wardName?.toLowerCase() === 'masaba' || g.id?.includes('masaba');
-          if (isMasabaWard) {
-            const isAngaza = g.id === 'grp-masaba-angaza' || gName.includes('angaza');
-            const isNyamagagana = g.id === 'grp-masaba-nyamagagana' || gName.includes('nyamagagana');
-            if (!isAngaza && !isNyamagagana) return false;
-          }
-
-          // Keep legitimate ward food cooperatives
-          if (g.id === 'grp-sikhendu-sibembe' || g.id === 'grp-shikendu-sibembe' || gName.includes('sibembe')) return true;
-          if (g.id === 'grp-kangemi-food-coop' || g.id === 'grp-new-kangemi-food-coop') return true;
-          if (g.id === 'grp-south-sakwa-mariwa' || g.id === 'grp-south-sakwa-utoma-widows' || g.id === 'grp-south-sakwa-mulo') return true;
-          if (g.id === 'grp-masaba-angaza' || g.id === 'grp-masaba-nyamagagana') return true;
-
-          // Remove fake groups that do not exist
-          if (fakeGroupIds.has(g.id)) return false;
-          if (/^grp-ward-\d+-\d+$/i.test(g.id)) return false;
-          if (/community action group/i.test(gName)) return false;
-          // Keep any group legitimately registered by a clerk or admin
-          return true;
-        });
-
-        // 1. Ensure Sikhendu Ward has Sibembe Food Coop
-        let sikhendu = parsed.Ward.find(
-          (w: any) => (w.slug && (w.slug.toLowerCase() === 'sikhendu' || w.slug.toLowerCase() === 'shikendu')) || 
-                      (w.name && (w.name.toLowerCase().trim() === 'sikhendu' || w.name.toLowerCase().trim() === 'shikendu'))
-        );
-        if (!sikhendu) {
-          sikhendu = {
-            id: 'ward-7',
-            name: 'Sikhendu',
-            slug: 'sikhendu',
-            county: 'Trans Nzoia',
-            description: 'Trans Nzoia County - Sikhendu Ward'
-          };
-          parsed.Ward.push(sikhendu);
-        }
-
-        let sibembeFound = false;
-        for (const g of parsed.Group) {
-          if (g.id === 'grp-sikhendu-sibembe' || g.id === 'grp-shikendu-sibembe' || (g.name && g.name.toLowerCase().includes('sibembe'))) {
-            sibembeFound = true;
-            g.id = 'grp-sikhendu-sibembe';
-            g.name = 'Sibembe Food Coop';
-            g.category = 'Agroecology & Food Sovereignty Cooperative';
-            g.wardId = sikhendu.id || 'ward-7';
-            g.leaderName = 'Irene Nyongesa';
-            g.leaderRole = 'Coop Leader & Convener';
-            g.leaderPhone = '0712 345 678';
-            g.meetingFrequency = 'Weekly Food Coop Caucus';
-            g.memberCount = '6';
-            g.members = 'Irene Nyongesa (Group Leader & Convener), Mary Namisi, Peter Wafula, Consolata Akinyi, David Simiyu, Rose Nasike';
-          }
-        }
-
-        if (!sibembeFound) {
-          parsed.Group.unshift({
-            id: 'grp-sikhendu-sibembe',
-            name: 'Sibembe Food Coop',
-            wardId: sikhendu ? sikhendu.id : 'ward-7',
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Grassroots food cooperative and peasant community caucus in Sibembe, Sikhendu Ward (Trans Nzoia County). Held 2-hour citizen mini-caucus on Tuesday, October 20, 2026 (10:00 AM – 12:00 PM) consolidating wananchi issues and resolutions for the December 10 National Assembly.',
-            leaderName: 'Irene Nyongesa',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0712 345 678',
-            meetingDay: 'Tuesday Oct 20, 2026 at 10:00 AM – 12:00 PM (2-Hour Citizen Deliberation)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '6',
-            members: 'Irene Nyongesa (Group Leader & Convener), Mary Namisi, Peter Wafula, Consolata Akinyi, David Simiyu, Rose Nasike',
-            subTeams: []
-          });
-        }
-
-        // 2. Ensure Kangemi Ward has 2 groups: Kangemi Food Coop & New Kangemi Food Coop
-        let kangemi = parsed.Ward.find(
-          (w: any) => (w.slug && w.slug.toLowerCase() === 'kangemi') || 
-                      (w.name && w.name.toLowerCase().trim() === 'kangemi')
-        );
-        if (!kangemi) {
-          kangemi = {
-            id: 'ward-1',
-            name: 'Kangemi',
-            slug: 'kangemi',
-            county: 'Nairobi',
-            description: 'Nairobi County - Kangemi Ward'
-          };
-          parsed.Ward.push(kangemi);
-        }
-
-        const kangemiCoops = [
-          {
-            id: 'grp-kangemi-food-coop',
-            name: 'Kangemi Food Coop',
-            wardId: kangemi.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Grassroots urban agroecology and smallholder food cooperative in Kangemi Ward. Holding joint mini-caucus today with New Kangemi Food Coop ahead of the December 10 National Assembly.',
-            leaderName: 'Samuel Karanja',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0722 111 222',
-            meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Samuel Karanja (Convener), Jane Wanjiru, Michael Omondi, Beatrice Achieng',
-            subTeams: []
-          },
-          {
-            id: 'grp-new-kangemi-food-coop',
-            name: 'New Kangemi Food Coop',
-            wardId: kangemi.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Peasant and community food cooperative in New Kangemi area. Holding joint mini-caucus today with Kangemi Food Coop.',
-            leaderName: 'Grace Nyambura',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0733 222 333',
-            meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Grace Nyambura (Convener), John Maina, Esther Nyokabi, Peter Kamau',
-            subTeams: []
-          }
-        ];
-
-        for (const target of kangemiCoops) {
-          const existing = parsed.Group.find((g: any) => g.id === target.id || (g.wardId === kangemi.id && g.name?.toLowerCase().trim() === target.name.toLowerCase().trim()));
-          if (existing) {
-            Object.assign(existing, target);
-          } else {
-            parsed.Group.push(target);
-          }
-        }
-
-        // 3. Ensure South Sakwa Ward has 3 groups: Mariwa Food Coop, Utoma Widows Food Coop, Mulo Food Coop
-        let southSakwa = parsed.Ward.find(
-          (w: any) => (w.slug && (w.slug.toLowerCase() === 'south-sakwa' || w.slug.toLowerCase().includes('sakwa'))) || 
-                      (w.name && w.name.toLowerCase().trim().includes('sakwa'))
-        );
-        if (!southSakwa) {
-          southSakwa = {
-            id: 'ward-6',
-            name: 'South Sakwa',
-            slug: 'south-sakwa',
-            county: 'Migori',
-            description: 'Migori County - South Sakwa Ward'
-          };
-          parsed.Ward.push(southSakwa);
-        }
-
-        const sakwaCoops = [
-          {
-            id: 'grp-south-sakwa-mariwa',
-            name: 'Mariwa Food Coop',
-            wardId: southSakwa.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Grassroots peasant food cooperative in Mariwa, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Utoma Widows and Mulo Food Coops.',
-            leaderName: 'Pamela Auma',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0744 333 444',
-            meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Pamela Auma (Convener), Tobias Otieno, Millicent Awuor, Kevin Ouma',
-            subTeams: []
-          },
-          {
-            id: 'grp-south-sakwa-utoma-widows',
-            name: 'Utoma Widows Food Coop',
-            wardId: southSakwa.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Women peasant farmers and widows agroecology collective in Utoma, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Mulo Food Coops.',
-            leaderName: 'Eunice Atieno',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0755 444 555',
-            meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Eunice Atieno (Convener & Widows Leader), Benta Akinyi, Margaret Adhiambo, Rose Awuor',
-            subTeams: []
-          },
-          {
-            id: 'grp-south-sakwa-mulo',
-            name: 'Mulo Food Coop',
-            wardId: southSakwa.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Peasant agroecology cooperative in Mulo, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Utoma Widows Food Coops.',
-            leaderName: 'Kennedy Odhiambo',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0766 555 666',
-            meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Kennedy Odhiambo (Convener), Maurice Ooko, Purity Anyango, George Onyango',
-            subTeams: []
-          }
-        ];
-
-        for (const target of sakwaCoops) {
-          const existing = parsed.Group.find((g: any) => g.id === target.id || (g.wardId === southSakwa.id && g.name?.toLowerCase().trim() === target.name.toLowerCase().trim()));
-          if (existing) {
-            Object.assign(existing, target);
-          } else {
-            parsed.Group.push(target);
-          }
-        }
-
-        // 4. Ensure Masaba Ward in Migori has 2 groups: Angaza Food Coop & Nyamagagana Food Coop
-        let masaba = parsed.Ward.find(
-          (w: any) => (w.slug && w.slug.toLowerCase() === 'masaba') || 
-                      (w.name && w.name.toLowerCase().trim() === 'masaba')
-        );
-        if (!masaba) {
-          masaba = {
-            id: 'ward-8',
-            name: 'Masaba',
-            slug: 'masaba',
-            county: 'Migori',
-            description: 'Migori County - Masaba Ward'
-          };
-          parsed.Ward.push(masaba);
-        }
-
-        const masabaCoops = [
-          {
-            id: 'grp-masaba-angaza',
-            name: 'Angaza Food Coop',
-            wardId: masaba.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Grassroots agroecology and peasant food sovereignty cooperative in Masaba Ward (Migori County). Holding joint mini-caucus assembly with Nyamagagana Food Coop.',
-            leaderName: 'Peter Mogaka',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0777 666 777',
-            meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Peter Mogaka (Convener), Sarah Nyaboke, Jared Omwamba, Elizabeth Moraa',
-            subTeams: []
-          },
-          {
-            id: 'grp-masaba-nyamagagana',
-            name: 'Nyamagagana Food Coop',
-            wardId: masaba.id,
-            category: 'Agroecology & Food Sovereignty Cooperative',
-            description: 'Community peasant agroecology cooperative in Nyamagagana, Masaba Ward (Migori County). Holding joint mini-caucus assembly with Angaza Food Coop.',
-            leaderName: 'Hellen Kemunto',
-            leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '0788 777 888',
-            meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
-            meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '4',
-            members: 'Hellen Kemunto (Convener), Amos Nyachio, Teresia Kemuma, Bonface Mogaka',
-            subTeams: []
-          }
-        ];
-
-        for (const target of masabaCoops) {
-          const existing = parsed.Group.find((g: any) => g.id === target.id || (g.wardId === masaba.id && g.name?.toLowerCase().trim() === target.name.toLowerCase().trim()));
-          if (existing) {
-            Object.assign(existing, target);
-          } else {
-            parsed.Group.push(target);
-          }
-        }
-
-        // Clean up and purge mock resolutions from parsed.Resolution
-        if (!Array.isArray(parsed.Resolution)) parsed.Resolution = [];
-        parsed.Resolution = parsed.Resolution.filter((r: any) => {
-          if (r.id === 'gres-sibembe-1' || r.id === 'gres-sibembe-2') return false;
-          if (r.title && (
-            r.title.includes('Mandate for the December 10 National Citizen Assembly') ||
-            r.title.includes('Resolution 01/SIK/2026') ||
-            r.title.includes('Resolution 01/2026') ||
-            r.title.includes('Resolution 01/SHI/2026')
-          )) return false;
-          return true;
-        });
-
-        // Purge mock resolution from cached local storage key for Sibembe
-        try {
-          const sibembeResKey = 'csrg_grp_resolutions_grp-sikhendu-sibembe';
-          const cachedRaw = localStorage.getItem(sibembeResKey);
-          if (cachedRaw) {
-            const cachedList = JSON.parse(cachedRaw);
-            if (Array.isArray(cachedList)) {
-              const cleaned = cachedList.filter((r: any) => 
-                r.id !== 'gres-sibembe-1' &&
-                r.id !== 'gres-sibembe-2' &&
-                !r.title?.includes('Mandate for the December 10 National Citizen Assembly') &&
-                !r.title?.includes('Resolution 01/SIK/2026') &&
-                !r.title?.includes('Resolution 01/2026')
-              );
-              localStorage.setItem(sibembeResKey, JSON.stringify(cleaned));
-            }
-          }
-        } catch {}
-
-        if (!Array.isArray(parsed.AssemblyDocument)) parsed.AssemblyDocument = [];
-        const hasSibembeDoc = parsed.AssemblyDocument.some((d: any) => 
-          d.id === 'doc-sibembe-official-1' || (d.title && d.title.includes('Sibembe'))
-        );
-        if (!hasSibembeDoc) {
-          parsed.AssemblyDocument.unshift({
-            id: 'doc-sibembe-official-1',
-            title: 'Official Sibembe Food Coop Citizen Mini-Caucus Assembly Resolutions & Minutes',
-            category: 'Assembly Resolutions',
-            wardId: sikhendu ? sikhendu.id : 'ward-7',
-            wardName: 'Sikhendu',
-            county: 'Trans Nzoia',
-            documentDate: '2026-10-20',
-            fileSize: '1.8 MB',
-            fileType: 'PDF Document (Certified)',
-            uploadedBy: 'Irene Nyongesa (Sibembe Food Coop Leader)',
-            officerName: 'Irene Nyongesa (Sibembe Food Coop Leader)',
-            isPinned: true,
-            downloadCount: 42,
-            summary: 'Certified resolutions and minutes from the 2-hour citizen mini-caucus held on Tuesday, Oct 20 (10:00 AM – 12:00 PM). Resolutions adopt community seed banks, solar borehole water pumps, and grassroots road oversight committees.',
-            createdAt: '2026-10-20T12:00:00Z'
-          });
-        } else {
-          for (const d of parsed.AssemblyDocument) {
-            if (d.id === 'doc-sibembe-official-1' || d.title?.includes('Sibembe')) {
-              d.wardName = 'Sikhendu';
-              d.title = 'Official Sibembe Food Coop Citizen Mini-Caucus Assembly Resolutions & Minutes';
-              d.uploadedBy = d.uploadedBy || 'Irene Nyongesa (Sibembe Food Coop Leader)';
-              d.officerName = 'Irene Nyongesa (Sibembe Food Coop Leader)';
-              d.wardId = sikhendu ? sikhendu.id : 'ward-7';
-            }
-          }
-        }
-
-        for (const w of parsed.Ward) {
-          if (Array.isArray(parsed.Discussion)) {
-            const hasDisc = parsed.Discussion.some((d: any) => d.wardId === w.id && d.status === 'OPEN');
-            if (!hasDisc) {
-              parsed.Discussion.push({
-                id: `disc-${w.id}-open`,
-                title: `Citizen Assembly - ${w.name}`,
-                description: `Discussing pressing community issues and wananchi proposals in ${w.name} Ward for the upcoming National Citizen Assembly on December 10, 2026.`,
-                wardId: w.id,
-                date: new Date(2026, 11, 10).toISOString(),
-                status: 'OPEN',
-                createdById: 'user-admin-1',
-              });
-            }
-          }
-        }
-
-        saveDB(parsed);
-        return parsed;
+      
+      // Merge Wards: combine initial default wards with any custom wards in parsed.Ward
+      const existingWardsMap = new Map<string, any>();
+      for (const w of initial.Ward) {
+        const key = (w.slug || w.name || '').trim().toLowerCase();
+        existingWardsMap.set(key, w);
       }
+      if (Array.isArray(parsed.Ward)) {
+        for (const w of parsed.Ward) {
+          const key = (w.slug || w.name || '').trim().toLowerCase();
+          if (key) {
+            existingWardsMap.set(key, { ...(existingWardsMap.get(key) || {}), ...w });
+          }
+        }
+      }
+      parsed.Ward = Array.from(existingWardsMap.values());
+
+      // Merge Groups: combine initial default groups with any custom groups in parsed.Group
+      const existingGroupsMap = new Map<string, any>();
+      for (const g of initial.Group) {
+        existingGroupsMap.set(g.id, g);
+      }
+      if (Array.isArray(parsed.Group)) {
+        for (const g of parsed.Group) {
+          if (g && g.id) {
+            existingGroupsMap.set(g.id, { ...(existingGroupsMap.get(g.id) || {}), ...g });
+          }
+        }
+      }
+      parsed.Group = Array.from(existingGroupsMap.values());
+
+      if (!parsed.User) parsed.User = initial.User;
+      if (!parsed.Discussion) parsed.Discussion = initial.Discussion;
+      if (!parsed.Issue) parsed.Issue = [];
+      if (!parsed.Resolution) parsed.Resolution = [];
+      if (!parsed.AssemblyDocument) parsed.AssemblyDocument = [];
+
+      return parsed as MockDB;
     }
   } catch (e) {
-    console.warn('Failed to parse mock DB from localStorage:', e);
+    console.warn('Failed to load mock DB from localStorage:', e);
   }
-  const initial = getInitialMockDB();
-  saveDB(initial);
   return initial;
 }
+
 
 function saveDB(db: MockDB) {
   if (typeof window === 'undefined') return;

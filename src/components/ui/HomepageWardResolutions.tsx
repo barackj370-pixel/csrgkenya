@@ -89,9 +89,13 @@ export default function HomepageWardResolutions() {
     };
     window.addEventListener('storage', handleStorageChange);
     window.addEventListener('csrg_resolutions_updated', handleStorageChange);
+    window.addEventListener('csrg_ward_created', handleStorageChange);
+    window.addEventListener('csrg_db_updated', handleStorageChange);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('csrg_resolutions_updated', handleStorageChange);
+      window.removeEventListener('csrg_ward_created', handleStorageChange);
+      window.removeEventListener('csrg_db_updated', handleStorageChange);
     };
   }, []);
 
