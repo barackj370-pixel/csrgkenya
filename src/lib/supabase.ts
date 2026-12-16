@@ -119,20 +119,20 @@ function getInitialMockDB(): MockDB {
 
   // Registered food cooperative groups across wards
   const groups: any[] = [
-    // 1. Kangemi Ward (Nairobi) - 2 Groups having joint mini-caucus today
+    // 1. Kangemi Ward (Nairobi) - 2 Groups
     {
       id: 'grp-kangemi-food-coop',
       name: 'Kangemi Food Coop',
       wardId: 'ward-1',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Grassroots urban agroecology and smallholder food cooperative in Kangemi Ward. Holding joint mini-caucus today with New Kangemi Food Coop ahead of the December 10 National Assembly.',
-      leaderName: 'Kangemi Food Coop Convener',
+      leaderName: 'Samuel Karanja',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
-      meetingDay: 'Saturday, 24th October 2026 (Today\'s Joint Mini-Caucus)',
+      leaderPhone: '0722 111 222',
+      meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Kangemi Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Samuel Karanja (Convener), Jane Wanjiru, Michael Omondi, Beatrice Achieng',
       subTeams: []
     },
     {
@@ -141,30 +141,30 @@ function getInitialMockDB(): MockDB {
       wardId: 'ward-1',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Peasant and community food cooperative in New Kangemi area. Holding joint mini-caucus today with Kangemi Food Coop.',
-      leaderName: 'New Kangemi Food Coop Convener',
+      leaderName: 'Grace Nyambura',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
-      meetingDay: 'Saturday, 24th October 2026 (Today\'s Joint Mini-Caucus)',
+      leaderPhone: '0733 222 333',
+      meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'New Kangemi Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Grace Nyambura (Convener), John Maina, Esther Nyokabi, Peter Kamau',
       subTeams: []
     },
 
-    // 2. South Sakwa Ward (Migori) - 3 Groups having joint mini-caucus assembly
+    // 2. South Sakwa Ward (Migori) - 3 Groups
     {
       id: 'grp-south-sakwa-mariwa',
       name: 'Mariwa Food Coop',
       wardId: 'ward-6',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Grassroots peasant food cooperative in Mariwa, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Utoma Widows and Mulo Food Coops.',
-      leaderName: 'Mariwa Food Coop Convener',
+      leaderName: 'Pamela Auma',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0744 333 444',
       meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Mariwa Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Pamela Auma (Convener), Tobias Otieno, Millicent Awuor, Kevin Ouma',
       subTeams: []
     },
     {
@@ -173,13 +173,13 @@ function getInitialMockDB(): MockDB {
       wardId: 'ward-6',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Women peasant farmers and widows agroecology collective in Utoma, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Mulo Food Coops.',
-      leaderName: 'Utoma Widows Coop Convener',
+      leaderName: 'Eunice Atieno',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0755 444 555',
       meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Utoma Widows Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Eunice Atieno (Convener & Widows Leader), Benta Akinyi, Margaret Adhiambo, Rose Awuor',
       subTeams: []
     },
     {
@@ -188,30 +188,30 @@ function getInitialMockDB(): MockDB {
       wardId: 'ward-6',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Peasant agroecology cooperative in Mulo, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Utoma Widows Food Coops.',
-      leaderName: 'Mulo Food Coop Convener',
+      leaderName: 'Kennedy Odhiambo',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0766 555 666',
       meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Mulo Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Kennedy Odhiambo (Convener), Maurice Ooko, Purity Anyango, George Onyango',
       subTeams: []
     },
 
-    // 3. Masaba Ward (Migori) - 2 Groups having joint mini-caucus assembly
+    // 3. Masaba Ward (Migori) - 2 Groups
     {
       id: 'grp-masaba-angaza',
       name: 'Angaza Food Coop',
       wardId: 'ward-8',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Grassroots agroecology and peasant food sovereignty cooperative in Masaba Ward (Migori County). Holding joint mini-caucus assembly with Nyamagagana Food Coop.',
-      leaderName: 'Angaza Food Coop Convener',
+      leaderName: 'Peter Mogaka',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0777 666 777',
       meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Angaza Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Peter Mogaka (Convener), Sarah Nyaboke, Jared Omwamba, Elizabeth Moraa',
       subTeams: []
     },
     {
@@ -220,13 +220,13 @@ function getInitialMockDB(): MockDB {
       wardId: 'ward-8',
       category: 'Agroecology & Food Sovereignty Cooperative',
       description: 'Community peasant agroecology cooperative in Nyamagagana, Masaba Ward (Migori County). Holding joint mini-caucus assembly with Angaza Food Coop.',
-      leaderName: 'Nyamagagana Food Coop Convener',
+      leaderName: 'Hellen Kemunto',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0788 777 888',
       meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Nyamagagana Food Coop Convener (Group Leader)',
+      memberCount: '4',
+      members: 'Hellen Kemunto (Convener), Amos Nyachio, Teresia Kemuma, Bonface Mogaka',
       subTeams: []
     },
 
@@ -239,11 +239,11 @@ function getInitialMockDB(): MockDB {
       description: 'Grassroots food cooperative and peasant community caucus in Sibembe, Sikhendu Ward (Trans Nzoia County). Held 2-hour citizen mini-caucus on Tuesday, October 20, 2026 (10:00 AM – 12:00 PM) consolidating wananchi issues and resolutions for the December 10 National Assembly.',
       leaderName: 'Irene Nyongesa',
       leaderRole: 'Coop Leader & Convener',
-      leaderPhone: '',
+      leaderPhone: '0712 345 678',
       meetingDay: 'Tuesday Oct 20, 2026 at 10:00 AM – 12:00 PM (2-Hour Citizen Deliberation)',
       meetingFrequency: 'Weekly Food Coop Caucus',
-      memberCount: '1',
-      members: 'Irene Nyongesa (Coop Leader)',
+      memberCount: '6',
+      members: 'Irene Nyongesa (Group Leader & Convener), Mary Namisi, Peter Wafula, Consolata Akinyi, David Simiyu, Rose Nasike',
       subTeams: []
     }
   ];
@@ -434,10 +434,11 @@ function loadDB(): MockDB {
             g.category = 'Agroecology & Food Sovereignty Cooperative';
             g.wardId = sikhendu.id || 'ward-7';
             g.leaderName = 'Irene Nyongesa';
-            g.leaderRole = 'Group Leader & Convener';
+            g.leaderRole = 'Coop Leader & Convener';
+            g.leaderPhone = '0712 345 678';
             g.meetingFrequency = 'Weekly Food Coop Caucus';
-            g.members = 'Irene Nyongesa (Group Leader)';
-            g.memberCount = '1';
+            g.memberCount = '6';
+            g.members = 'Irene Nyongesa (Group Leader & Convener), Mary Namisi, Peter Wafula, Consolata Akinyi, David Simiyu, Rose Nasike';
           }
         }
 
@@ -449,12 +450,12 @@ function loadDB(): MockDB {
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Grassroots food cooperative and peasant community caucus in Sibembe, Sikhendu Ward (Trans Nzoia County). Held 2-hour citizen mini-caucus on Tuesday, October 20, 2026 (10:00 AM – 12:00 PM) consolidating wananchi issues and resolutions for the December 10 National Assembly.',
             leaderName: 'Irene Nyongesa',
-            leaderRole: 'Group Leader & Convener',
-            leaderPhone: '',
+            leaderRole: 'Coop Leader & Convener',
+            leaderPhone: '0712 345 678',
             meetingDay: 'Tuesday Oct 20, 2026 at 10:00 AM – 12:00 PM (2-Hour Citizen Deliberation)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Irene Nyongesa (Group Leader)',
+            memberCount: '6',
+            members: 'Irene Nyongesa (Group Leader & Convener), Mary Namisi, Peter Wafula, Consolata Akinyi, David Simiyu, Rose Nasike',
             subTeams: []
           });
         }
@@ -482,13 +483,13 @@ function loadDB(): MockDB {
             wardId: kangemi.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Grassroots urban agroecology and smallholder food cooperative in Kangemi Ward. Holding joint mini-caucus today with New Kangemi Food Coop ahead of the December 10 National Assembly.',
-            leaderName: 'Kangemi Food Coop Convener',
+            leaderName: 'Samuel Karanja',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
-            meetingDay: 'Saturday, 24th October 2026 (Today\'s Joint Mini-Caucus)',
+            leaderPhone: '0722 111 222',
+            meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Kangemi Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Samuel Karanja (Convener), Jane Wanjiru, Michael Omondi, Beatrice Achieng',
             subTeams: []
           },
           {
@@ -497,13 +498,13 @@ function loadDB(): MockDB {
             wardId: kangemi.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Peasant and community food cooperative in New Kangemi area. Holding joint mini-caucus today with Kangemi Food Coop.',
-            leaderName: 'New Kangemi Food Coop Convener',
+            leaderName: 'Grace Nyambura',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
-            meetingDay: 'Saturday, 24th October 2026 (Today\'s Joint Mini-Caucus)',
+            leaderPhone: '0733 222 333',
+            meetingDay: 'Saturday, 24th October 2026 (Joint Mini-Caucus)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'New Kangemi Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Grace Nyambura (Convener), John Maina, Esther Nyokabi, Peter Kamau',
             subTeams: []
           }
         ];
@@ -540,13 +541,13 @@ function loadDB(): MockDB {
             wardId: southSakwa.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Grassroots peasant food cooperative in Mariwa, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Utoma Widows and Mulo Food Coops.',
-            leaderName: 'Mariwa Food Coop Convener',
+            leaderName: 'Pamela Auma',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
+            leaderPhone: '0744 333 444',
             meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Mariwa Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Pamela Auma (Convener), Tobias Otieno, Millicent Awuor, Kevin Ouma',
             subTeams: []
           },
           {
@@ -555,13 +556,13 @@ function loadDB(): MockDB {
             wardId: southSakwa.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Women peasant farmers and widows agroecology collective in Utoma, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Mulo Food Coops.',
-            leaderName: 'Utoma Widows Coop Convener',
+            leaderName: 'Eunice Atieno',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
+            leaderPhone: '0755 444 555',
             meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Utoma Widows Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Eunice Atieno (Convener & Widows Leader), Benta Akinyi, Margaret Adhiambo, Rose Awuor',
             subTeams: []
           },
           {
@@ -570,13 +571,13 @@ function loadDB(): MockDB {
             wardId: southSakwa.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Peasant agroecology cooperative in Mulo, South Sakwa Ward (Migori County). Participating in the joint mini-caucus assembly with Mariwa and Utoma Widows Food Coops.',
-            leaderName: 'Mulo Food Coop Convener',
+            leaderName: 'Kennedy Odhiambo',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
+            leaderPhone: '0766 555 666',
             meetingDay: 'Tuesday, 10th November 2026 (Joint Mini-Caucus Assembly)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Mulo Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Kennedy Odhiambo (Convener), Maurice Ooko, Purity Anyango, George Onyango',
             subTeams: []
           }
         ];
@@ -613,13 +614,13 @@ function loadDB(): MockDB {
             wardId: masaba.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Grassroots agroecology and peasant food sovereignty cooperative in Masaba Ward (Migori County). Holding joint mini-caucus assembly with Nyamagagana Food Coop.',
-            leaderName: 'Angaza Food Coop Convener',
+            leaderName: 'Peter Mogaka',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
+            leaderPhone: '0777 666 777',
             meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Angaza Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Peter Mogaka (Convener), Sarah Nyaboke, Jared Omwamba, Elizabeth Moraa',
             subTeams: []
           },
           {
@@ -628,13 +629,13 @@ function loadDB(): MockDB {
             wardId: masaba.id,
             category: 'Agroecology & Food Sovereignty Cooperative',
             description: 'Community peasant agroecology cooperative in Nyamagagana, Masaba Ward (Migori County). Holding joint mini-caucus assembly with Angaza Food Coop.',
-            leaderName: 'Nyamagagana Food Coop Convener',
+            leaderName: 'Hellen Kemunto',
             leaderRole: 'Coop Leader & Convener',
-            leaderPhone: '',
+            leaderPhone: '0788 777 888',
             meetingDay: 'Thursday, 5th November 2026 (Joint Mini-Caucus Assembly)',
             meetingFrequency: 'Weekly Food Coop Caucus',
-            memberCount: '1',
-            members: 'Nyamagagana Food Coop Convener (Group Leader)',
+            memberCount: '4',
+            members: 'Hellen Kemunto (Convener), Amos Nyachio, Teresia Kemuma, Bonface Mogaka',
             subTeams: []
           }
         ];

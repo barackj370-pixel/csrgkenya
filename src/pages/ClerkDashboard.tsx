@@ -97,6 +97,62 @@ export default function ClerkDashboard() {
     e.target.value = '';
   };
 
+  const handleGroupsDocumentUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      const text = evt.target?.result as string;
+      if (!text) return;
+
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let addedCount = 0;
+
+      for (const line of lines) {
+        // Expected CSV/TXT format: Group Name, Ward, Contact Person, Phone Number
+        const parts = line.includes(',') ? line.split(',').map(p => p.trim()) : line.split('\t').map(p => p.trim());
+        if (parts.length >= 1) {
+          const groupName = parts[0];
+          const wardName = parts[1] || 'Sikhendu';
+          const contactPerson = parts[2] || 'Group Convener';
+          const phoneNumber = parts[3] || '';
+
+          if (groupName && groupName.toLowerCase() !== 'group name' && groupName.toLowerCase() !== 'groups' && groupName.toLowerCase() !== 'group') {
+            const newGroup = {
+              id: `grp-${groupName.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${Date.now().toString().slice(-4)}`,
+              name: groupName,
+              wardId: 'ward-7',
+              wardName: wardName,
+              category: 'Agroecology & Food Sovereignty Cooperative',
+              description: `Community group in ${wardName} Ward. Contact Person: ${contactPerson} (${phoneNumber || 'No phone'}).`,
+              leaderName: contactPerson,
+              leaderRole: 'Group Leader & Convener',
+              leaderPhone: phoneNumber,
+              meetingFrequency: 'Weekly Group Caucus',
+              memberCount: '1',
+              members: `${contactPerson} (Group Leader & Contact Person)`,
+              subTeams: []
+            };
+
+            try {
+              await supabase.from('Group').insert([newGroup]);
+              addedCount++;
+            } catch (err) {
+              console.warn('Failed to insert uploaded group:', err);
+            }
+          }
+        }
+      }
+
+      alert(`Successfully imported ${addedCount} group(s) with contact persons and numbers from document! Records are now updated and visible to all admins and clerks.`);
+      const groupsRes = await supabase.from('Group').select('*');
+      if (groupsRes.data) setGroups(groupsRes.data);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
   const handleGroupSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {

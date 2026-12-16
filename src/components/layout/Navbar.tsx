@@ -60,11 +60,15 @@ export default function Navbar() {
     window.addEventListener('storage', handleUpdate);
     window.addEventListener('csrg_group_created', handleUpdate);
     window.addEventListener('csrg_group_issue_updated', handleUpdate);
+    window.addEventListener('csrg_ward_created', handleUpdate);
+    window.addEventListener('csrg_db_updated', handleUpdate);
 
     return () => {
       window.removeEventListener('storage', handleUpdate);
       window.removeEventListener('csrg_group_created', handleUpdate);
       window.removeEventListener('csrg_group_issue_updated', handleUpdate);
+      window.removeEventListener('csrg_ward_created', handleUpdate);
+      window.removeEventListener('csrg_db_updated', handleUpdate);
     };
   }, []);
 

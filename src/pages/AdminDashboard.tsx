@@ -258,6 +258,8 @@ export default function AdminDashboard() {
       } else {
         setIsAddingWard(false);
         setWardFormData({ name: '', slug: '', description: '' });
+        window.dispatchEvent(new Event('csrg_ward_created'));
+        window.dispatchEvent(new Event('csrg_db_updated'));
         fetchStatsAndData();
       }
     } catch (error) {

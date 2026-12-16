@@ -159,6 +159,22 @@ export default function Home() {
     }
 
     fetchData();
+
+    const handleDataUpdate = () => {
+      fetchData();
+    };
+
+    window.addEventListener('storage', handleDataUpdate);
+    window.addEventListener('csrg_ward_created', handleDataUpdate);
+    window.addEventListener('csrg_group_created', handleDataUpdate);
+    window.addEventListener('csrg_db_updated', handleDataUpdate);
+
+    return () => {
+      window.removeEventListener('storage', handleDataUpdate);
+      window.removeEventListener('csrg_ward_created', handleDataUpdate);
+      window.removeEventListener('csrg_group_created', handleDataUpdate);
+      window.removeEventListener('csrg_db_updated', handleDataUpdate);
+    };
   }, []);
 
   return (

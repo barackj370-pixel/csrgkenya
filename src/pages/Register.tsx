@@ -173,6 +173,8 @@ export default function Register() {
           newWard = fallback.data;
         }
         targetWard = newWard;
+        window.dispatchEvent(new Event('csrg_ward_created'));
+        window.dispatchEvent(new Event('csrg_db_updated'));
       }
 
       // 2. Create or Update the Citizen User account
